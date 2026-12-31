@@ -1,0 +1,18 @@
+[
+  {
+    "id": "lmstudio_local",
+    "nombre": "LM Studio (Local)",
+    "tipo": "lmstudio",
+    "host": "http://192.168.1.52:1234",
+    "api_key": "",
+    "modelos_cache": [
+      "gemma-4-e2b-it-qat-assistant-mtp",
+      "google/gemma-4-12b-qat",
+      "google/gemma-4-e4b",
+      "unsloth/gemma-4-12b-it-qat@q4_0",
+      "prism-ml/bonsai-27b",
+      "text-embedding-nomic-embed-text-v1.5"
+    ],
+    "activo": true
+  }
+]

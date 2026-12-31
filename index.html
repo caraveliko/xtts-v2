@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coqui XTTS v2 Studio Pro · DAW & Audio Suite</title>
+    <link rel="icon" type="image/png" href="/static/icon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="/static/spa_styles.css?v=2.5.1">
+    <script src="https://unpkg.com/wavesurfer.js@7/dist/wavesurfer.min.js"></script>
+</head>
+<body>
+
+    <!-- FONDO TEXTURIZADO Y CUADRÍCULA DE AUDIO -->
+    <div class="audio-grid-bg"></div>
+
+    <div class="app-container">
+        
+        <!-- HEADER COMPACTO PRO CON HUD DE RECURSOS INTEGRADO -->
+        <header class="app-header">
+            <div class="header-main">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <span class="pulse-led"></span>
+                    <h1>Coqui XTTS v2 Studio <span class="pro-badge">PRO v4.0 STUDIO</span></h1>
+                </div>
+
+                <!-- VU METERS ESTÉREO L/R EN TIEMPO REAL -->
+                <div class="header-vu-meters" title="Nivel de Salida de Audio DAW L/R">
+                    <div class="vu-channel">
+                        <span class="vu-label">MASTER L</span>
+                        <div class="vu-bar-track"><div class="vu-bar-fill" id="vu-meter-l" style="width: 72%;"></div></div>
+                    </div>
+                    <div class="vu-channel">
+                        <span class="vu-label">MASTER R</span>
+                        <div class="vu-bar-track"><div class="vu-bar-fill" id="vu-meter-r" style="width: 68%;"></div></div>
+                    </div>
+                </div>
+            </div>
+            <p class="header-subtitle">Estación de Trabajo de Audio Digital & Suite de Síntesis Neural</p>
+            
+            <!-- HUD DE MONITORIZACIÓN DE RECURSOS EN TIEMPO REAL (SLIM HORIZONTAL) -->
+            <section class="hud-slim" id="hardware-hud">
+                <!-- CPU -->
+                <div class="hud-slim-item" id="hud-cpu">
+                    <div class="hud-slim-meta">
+                        <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="2" />
+                            <rect x="9" y="9" width="6" height="6" />
+                            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3" />
+                        </svg>
+                        <span class="hud-label">CPU</span>
+                        <span class="hud-value" id="val-cpu">0.0%</span>
+                        <span class="hud-temp-badge" id="badge-cpu">0°C</span>
+                    </div>
+                    <div class="hud-mini-progress">
+                        <div class="hud-progress-bar" id="bar-cpu" style="width: 0%;"></div>
+                    </div>
+                </div>
+                
+                <!-- RAM -->
+                <div class="hud-slim-item" id="hud-ram">
+                    <div class="hud-slim-meta">
+                        <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2v20M18 2v20M6 6h12M6 10h12M6 14h12M6 18h12M10 2v2M14 2v2M10 20v2M14 20v2" />
+                        </svg>
+                        <span class="hud-label">RAM</span>
+                        <span class="hud-value" id="val-ram">0.0%</span>
+                    </div>
+                    <div class="hud-mini-progress">
+                        <div class="hud-progress-bar" id="bar-ram" style="width: 0%;"></div>
+                    </div>
+                </div>
+                
+                <!-- VRAM -->
+                <div class="hud-slim-item" id="hud-vram">
+                    <div class="hud-slim-meta">
+                        <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="5" width="20" height="14" rx="2" />
+                            <path d="M6 19v2M10 19v2M14 19v2M18 19v2" />
+                            <circle cx="9" cy="12" r="3" />
+                            <circle cx="16" cy="12" r="2" />
+                            <path d="M2 9h4M2 15h4" />
+                        </svg>
+                        <span class="hud-label">VRAM</span>
+                        <span class="hud-value" id="val-vram">0 / 16384 MB (0%)</span>
+                        <span class="hud-temp-badge" id="badge-vram">0°C</span>
+                    </div>
+                    <div class="hud-mini-progress">
+                        <div class="hud-progress-bar" id="bar-vram" style="width: 0%;"></div>
+                    </div>
+                </div>
+                
+                <!-- TOPS IA -->
+                <div class="hud-slim-item" id="hud-tops">
+                    <div class="hud-slim-meta">
+                        <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="5" r="2.5" />
+                            <circle cx="5" cy="12" r="2.5" />
+                            <circle cx="19" cy="12" r="2.5" />
+                            <circle cx="12" cy="19" r="2.5" />
+                            <line x1="12" y1="7.5" x2="12" y2="16.5" />
+                            <line x1="6.8" y1="13.8" x2="10.2" y2="17.2" />
+                            <line x1="13.8" y1="6.8" x2="17.2" y2="10.2" />
+                            <line x1="17.2" y1="13.8" x2="13.8" y2="17.2" />
+                            <line x1="10.2" y1="6.8" x2="6.8" y2="10.2" />
+                        </svg>
+                        <span class="hud-label">Procesamiento IA</span>
+                        <span class="hud-value glowing-emerald" id="val-tops">0.0 TOPS</span>
+                    </div>
+                    <div class="hud-mini-progress">
+                        <div class="hud-progress-bar" id="bar-tops" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </section>
+        </header>
+
+        <!-- CONSOLA DE REPRODUCTOR DE AUDIO PRINCIPAL CON DECK DIGITAL -->
+        <section class="master-player-console">
+            <!-- Elementos ocultos para compatibilidad con JS -->
+            <div id="reel-l" style="display: none;"></div>
+            <div id="reel-r" style="display: none;"></div>
+
+            <div class="digital-player-deck">
+                <div class="deck-info">
+                    <span class="deck-indicator"></span>
+                    <span class="deck-label" id="tape-status">STUDIO MASTER DAW</span>
+                </div>
+                <div class="deck-timecode">
+                    <span class="time-counter" id="tape-timer">00:00.00</span>
+                </div>
+            </div>
+
+            <!-- VISUALIZADOR DE ONDA ESPECTRAL -->
+            <div class="visualizer-container">
+                <canvas id="visualizer-canvas" class="visualizer-canvas"></canvas>
+            </div>
+
+            <div class="master-controls">
+                <audio id="global-audio" src="" controls style="display:none;"></audio>
+                <div class="custom-audio-bar">
+                    <button class="audio-btn" id="audio-play-btn" disabled>▶ Reproducir</button>
+                    <button class="audio-btn" id="audio-pause-btn" disabled>⏸ Pausar</button>
+                    <button class="audio-btn stop-btn" id="audio-stop-btn" disabled>🛑 Detener</button>
+                    <div style="display:flex; align-items:center; gap:5px;">
+                        <button class="audio-btn" id="audio-download-btn" disabled style="background:var(--accent-emerald); border-color:var(--accent-emerald); color:#fff; border-radius:8px 0 0 8px; margin-right:0;">📥 Descargar</button>
+                        <select id="audio-download-format" style="background:#090b14; border:1px solid rgba(255,255,255,0.1); border-radius:0 8px 8px 0; color:#fff; font-size:11px; padding:7px 10px; font-weight:700; height:32px; outline:none; border-left:none;">
+                            <option value="wav">WAV</option>
+                            <option value="mp3">MP3</option>
+                            <option value="ogg">OGG</option>
+                            <option value="m4a">M4A</option>
+                        </select>
+                    </div>
+                    <div class="audio-timeline-container">
+                        <input type="range" class="audio-timeline" id="audio-seek" min="0" max="100" value="0" disabled>
+                    </div>
+                    <span class="audio-timer" id="audio-duration">00:00</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- BARRA DE PESTAÑAS DE DISEÑO ESTABLE -->
+        <nav class="daw-tabs-nav">
+            <button class="tab-btn active" data-tab="tab-clonacion">Clonación</button>
+            <button class="tab-btn" data-tab="tab-audiolibro">Audiolibro</button>
+            <button class="tab-btn" data-tab="tab-podcast">Podcast</button>
+            <button class="tab-btn" data-tab="tab-mezclador">Mezclador</button>
+            <button class="tab-btn" data-tab="tab-doblaje">Doblaje</button>
+            <button class="tab-btn" data-tab="tab-laboratorio">Laboratorio</button>
+            <button class="tab-btn" data-tab="tab-biblioteca">Biblioteca</button>
+            <button class="tab-btn" data-tab="tab-asr" id="tab-btn-asr">🎙️ ASR</button>
+        </nav>
+
+        <!-- CONTENIDO PRINCIPAL DE LAS PESTAÑAS (ASÍNCRONO/SPA) -->
+        <main class="daw-main-content">
+
+            <!-- TABS 1: CLONACIÓN -->
+            <div class="tab-content active" id="tab-clonacion">
+                <div class="grid-2col">
+                    <div class="daw-panel">
+                        <h2>🎙️ Configuración de Locución y Clonado</h2>
+                        <form id="form-clonacion" class="form-container">
+                            <div class="input-group">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                    <label for="clon-texto" style="margin-bottom:0;">✍️ Texto a sintetizar</label>
+                                    <div style="display:flex; align-items:center; gap:10px; font-size:11px; font-family:var(--font-mono);">
+                                        <span id="text-meta-words" style="color:var(--accent-cyan); font-weight:600;">📝 0 palabras</span>
+                                        <span id="text-meta-chars" style="color:var(--text-muted);">🔤 0 car.</span>
+                                        <span id="text-meta-time" style="color:var(--accent-emerald); font-weight:700; background:rgba(16,185,129,0.1); padding:2px 8px; border-radius:4px;">⏱️ ~0s</span>
+                                        <button type="button" id="btn-format-text" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; padding:2px 8px; border-radius:4px; cursor:pointer; font-size:10.5px;">🧹 Limpiar</button>
+                                    </div>
+                                </div>
+                                <textarea id="clon-texto" placeholder="Introduce el guión que deseas clonar... [Personaje]: Texto..." required></textarea>
+                            </div>
+
+                            <div class="daw-sub-group">
+                                <h3>Muestra de voz de referencia (Selecciona una opción)</h3>
+                                <div class="grid-2col" style="gap:15px; margin-top:10px;">
+                                    <div class="file-drop-area">
+                                        <label for="clon-file">📂 Subir archivo de referencia</label>
+                                        <input type="file" id="clon-file" accept="audio/*">
+                                        <span class="file-name-label" id="clon-file-label">Ningún archivo cargado</span>
+                                    </div>
+                                    <div class="file-drop-area mic-area">
+                                        <label>🎙️ Usar Micrófono</label>
+                                        <button type="button" class="btn-secundario" id="btn-record-mic">🎤 Grabar Voz</button>
+                                        <span class="file-name-label" id="clon-mic-label">Inactivo</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="input-group" style="margin-top:15px;">
+                                    <label for="clon-preset">📂 O usar voz guardada en la biblioteca</label>
+                                    <select id="clon-preset" class="dropdown-presets">
+                                        <option value="Ninguno">Ninguno (Usar archivo o micrófono)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid-2col" style="gap:15px; margin-top:15px;">
+                                <div class="input-group">
+                                    <label for="clon-idioma">🌐 Idioma de Locución</label>
+                                    <select id="clon-idioma">
+                                        <option value="es" selected>Español (España/Europa) 🇪🇸</option>
+                                        <option value="es">Español (Latinoamérica) 🌎</option>
+                                        <option value="en">Inglés (en)</option>
+                                        <option value="fr">Francés (fr)</option>
+                                        <option value="de">Alemán (de)</option>
+                                        <option value="it">Italiano (it)</option>
+                                        <option value="pt">Portugués (pt)</option>
+                                        <option value="pl">Polaco (pl)</option>
+                                        <option value="tr">Turco (tr)</option>
+                                        <option value="ru">Ruso (ru)</option>
+                                        <option value="nl">Neerlandés (nl)</option>
+                                        <option value="cs">Checo (cs)</option>
+                                        <option value="zh-cn">Chino (zh-cn)</option>
+                                        <option value="ja">Japonés (ja)</option>
+                                        <option value="hu">Húngaro (hu)</option>
+                                        <option value="ko">Coreano (ko)</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label for="clon-speed">⚡ Velocidad</label>
+                                    <input type="range" id="clon-speed" min="0.5" max="2.0" value="1.0" step="0.1" class="daw-fader">
+                                    <span class="fader-val" id="val-clon-speed">1.0x</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group" style="margin-top:15px; margin-bottom: 10px;">
+                                <label for="clon-motor">⚡ Motor de Inferencia Neural</label>
+                                <select id="clon-motor" class="dropdown-modelos">
+                                    <option value="xtts" selected>🤖 Coqui XTTS v2 (Zero-Shot Pro Autoregressive)</option>
+                                    <option value="melotts">🇪🇸 MeloTTS (Español de España Puro es-ES)</option>
+                                    <option value="f5tts">⚡ F5-TTS Fast Flow (Diffusion DiT & Zero-Shot 3s)</option>
+                                    <option value="chattts">🎙️ ChatTTS Conversacional (Podcast, Risas & Pausas)</option>
+                                    <option value="fishspeech">🐟 Fish-Speech V2 (LLaMA VQ-GAN Multi-Lingual)</option>
+                                    <option value="cosyvoice">🌸 CosyVoice (Alibaba Qwen Emotional TTS)</option>
+                                    <option value="parler">🗣️ Parler-TTS (Hugging Face Text Prompt TTS)</option>
+                                    <option value="styletts2">✨ StyleTTS 2 (Ultra-fast Adversarial Diffusion)</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group" style="margin-top:10px; margin-bottom: 15px;">
+                                <label for="clon-modelo">🧠 Modelo Personalizado (Ajuste Fino / Acento)</label>
+                                <select id="clon-modelo" class="dropdown-modelos">
+                                    <option value="base" selected>Base XTTS v2 (Original Coqui)</option>
+                                </select>
+                            </div>
+
+                            <!-- Guía de Acentos de España y Latam -->
+                            <div class="accent-info-box">
+                                <div class="accent-info-title">
+                                    <span>💡 Guía de Acento (España vs. Latam)</span>
+                                </div>
+                                <p style="margin:0; font-size:12px; opacity:0.85;">El motor XTTS v2 adapta el acento y la prosodia dinámicamente según la **Voz de Referencia**. Para acento de España (ceceo), sube un audio grabado por un hablante español; para acento latino (seseo), sube un audio grabado por un hablante latinoamericano. El vocabulario del texto también guía la entonación.</p>
+                            </div>
+
+                            <details class="daw-accordion">
+                                <summary>⚙️ Ajustes finos de entonación y creatividad</summary>
+
+                                <!-- Presets de Síntesis y Restauración -->
+                                <div class="voice-presets-row">
+                                    <div class="preset-group">
+                                        <label for="sintesis-preset-select" class="preset-label">🎛️ Preset de Síntesis Vocal</label>
+                                        <select id="sintesis-preset-select" style="width: 100%;">
+                                            <option value="" disabled selected>Selecciona un preset...</option>
+                                            <option value="defecto">⚙️ Defecto (Estándar XTTS)</option>
+                                            <option value="narracion">📖 Narración (Suave y estable)</option>
+                                            <option value="teatral">🎭 Teatral (Creativo y expresivo)</option>
+                                            <option value="agil">⚡ Ágil (Rápido para audiolibros)</option>
+                                            <option value="segura">🛡️ Estable (Máxima estabilidad, sin siseos)</option>
+                                        </select>
+                                    </div>
+                                    <button type="button" id="btn-reset-faders" class="btn-secundario btn-midi-reset" title="Restaurar parámetros originales">
+                                        🔄 Restaurar
+                                    </button>
+                                </div>
+
+                                <div class="grid-3col" style="gap:15px; margin-top:10px; display: grid; grid-template-columns: repeat(3, 1fr);">
+                                    <div class="input-group">
+                                        <label for="clon-temp">🌡️ Temperatura</label>
+                                        <input type="range" id="clon-temp" min="0.1" max="1.0" value="0.65" step="0.05" class="daw-fader">
+                                        <span class="fader-val" id="val-clon-temp">0.65</span>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="clon-penalty">🛡️ Repetition Penalty</label>
+                                        <input type="range" id="clon-penalty" min="1.0" max="10.0" value="2.0" step="0.5" class="daw-fader">
+                                        <span class="fader-val" id="val-clon-penalty">2.0</span>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="clon-topp">🎯 Sampling Top-P</label>
+                                        <input type="range" id="clon-topp" min="0.1" max="1.0" value="0.8" step="0.05" class="daw-fader">
+                                        <span class="fader-val" id="val-clon-topp">0.80</span>
+                                    </div>
+                                </div>
+                                <div class="grid-2col" style="gap:15px; margin-top:15px; display: grid; grid-template-columns: 1fr 1fr;">
+                                    <div class="input-group">
+                                        <label for="clon-topk">⚡ Filtro Top-K</label>
+                                        <input type="range" id="clon-topk" min="1" max="100" value="50" step="5" class="daw-fader">
+                                        <span class="fader-val" id="val-clon-topk">50</span>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="clon-length-penalty">📏 Expresividad (Length Penalty)</label>
+                                        <input type="range" id="clon-length-penalty" min="0.1" max="2.0" value="1.0" step="0.1" class="daw-fader">
+                                        <span class="fader-val" id="val-clon-length-penalty">1.00</span>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <!-- PAUSAS POR PUNTUACIÓN -->
+                            <details class="daw-accordion" style="margin-top:12px;">
+                                <summary>🎼 Ritmo y Pausas por Puntuación</summary>
+                                <p style="margin:10px 0 14px; font-size:12px; color:var(--text-muted); line-height:1.5;">
+                                    Controla el silencio exacto que se inserta entre fragmentos según la puntuación del texto.
+                                    XTTS ya genera prosodia natural, estos valores son el puente adicional entre segmentos.
+                                </p>
+
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                                    <div class="input-group">
+                                        <label for="sil-coma" style="display:flex; align-items:center; gap:6px;">
+                                            <span style="font-size:15px;">💨</span> Coma &amp; punto y coma
+                                            <span style="margin-left:auto; font-size:10px; opacity:0.5; font-family:monospace;">, ; :</span>
+                                        </label>
+                                        <input type="range" id="sil-coma" min="0" max="600" value="80" step="10" class="daw-fader">
+                                        <span class="fader-val" id="val-sil-coma">80 ms</span>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="sil-punto" style="display:flex; align-items:center; gap:6px;">
+                                            <span style="font-size:15px;">⏸️</span> Punto y aparte
+                                            <span style="margin-left:auto; font-size:10px; opacity:0.5; font-family:monospace;">.</span>
+                                        </label>
+                                        <input type="range" id="sil-punto" min="0" max="1000" value="200" step="20" class="daw-fader">
+                                        <span class="fader-val" id="val-sil-punto">200 ms</span>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="sil-pregunta" style="display:flex; align-items:center; gap:6px;">
+                                            <span style="font-size:15px;">❓</span> Interrogación &amp; exclamación
+                                            <span style="margin-left:auto; font-size:10px; opacity:0.5; font-family:monospace;">? !</span>
+                                        </label>
+                                        <input type="range" id="sil-pregunta" min="0" max="1000" value="200" step="20" class="daw-fader">
+                                        <span class="fader-val" id="val-sil-pregunta">200 ms</span>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="sil-parrafo" style="display:flex; align-items:center; gap:6px;">
+                                            <span style="font-size:15px;">📄</span> Salto de párrafo
+                                            <span style="margin-left:auto; font-size:10px; opacity:0.5; font-family:monospace;">↵↵</span>
+                                        </label>
+                                        <input type="range" id="sil-parrafo" min="0" max="1500" value="450" step="20" class="daw-fader">
+                                        <span class="fader-val" id="val-sil-parrafo">450 ms</span>
+                                    </div>
+                                </div>
+
+                                <!-- Presets de ritmo rápido -->
+                                <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+                                    <span style="font-size:11px; color:var(--text-muted); align-self:center; font-weight:600;">Presets:</span>
+                                    <button type="button" class="btn-rhythm-preset" data-preset="fluido" onclick="aplicarPresetRitmo('fluido')"
+                                        style="font-size:11px; padding:4px 10px; border-radius:4px; border:1px solid rgba(99,102,241,0.4); background:rgba(99,102,241,0.1); color:var(--text-cyan); cursor:pointer;">
+                                        🌊 Fluido
+                                    </button>
+                                    <button type="button" class="btn-rhythm-preset" data-preset="narracion" onclick="aplicarPresetRitmo('narración')"
+                                        style="font-size:11px; padding:4px 10px; border-radius:4px; border:1px solid rgba(16,185,129,0.4); background:rgba(16,185,129,0.1); color:var(--accent-emerald); cursor:pointer;">
+                                        📖 Narración
+                                    </button>
+                                    <button type="button" class="btn-rhythm-preset" data-preset="dramatico" onclick="aplicarPresetRitmo('dramático')"
+                                        style="font-size:11px; padding:4px 10px; border-radius:4px; border:1px solid rgba(244,63,94,0.4); background:rgba(244,63,94,0.1); color:#f43f5e; cursor:pointer;">
+                                        🎭 Dramático
+                                    </button>
+                                    <button type="button" class="btn-rhythm-preset" data-preset="podcast" onclick="aplicarPresetRitmo('podcast')"
+                                        style="font-size:11px; padding:4px 10px; border-radius:4px; border:1px solid rgba(251,191,36,0.4); background:rgba(251,191,36,0.1); color:#fbbf24; cursor:pointer;">
+                                        🎙️ Podcast
+                                    </button>
+                                </div>
+                            </details>
+
+                            <div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap;">
+                                <button type="submit" class="btn-primario" style="flex:1.2; min-width:200px;">⚡ Generar Master EBU R128</button>
+                                <button type="button" id="btn-clon-stream" class="btn-secundario" style="flex:1; min-width:180px; border-color:rgba(6, 182, 212, 0.4); color:var(--accent-cyan); display:flex; align-items:center; justify-content:center; gap:8px;" title="Reproduce de inmediato por streaming en GPU sin esperar codificación final">
+                                    <span>⚡ Preescucha Streaming</span>
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+
+                    <div class="daw-panel panel-consola">
+                        <h2>📊 Procesador y Estado</h2>
+                        <div class="status-console" id="console-clonacion">
+                            <span class="console-line text-muted">> Consola inactiva. Esperando síntesis...</span>
+                        </div>
+                        
+                        <!-- Barra de Progreso Premium Reactiva -->
+                        <div id="clon-progress-container" style="display:none; margin-top:15px; padding:12px; background:rgba(0,0,0,0.25); border-radius:6px; border:1px solid rgba(255,255,255,0.03);">
+                            <div class="progress-bar-glow" style="width:100%; height:8px; background:rgba(255,255,255,0.05); border-radius:4px; overflow:hidden; border:1px solid rgba(255,255,255,0.08);">
+                                <div id="clon-progress-fill" style="width:0%; height:100%; background:linear-gradient(90deg, var(--accent-emerald), var(--accent-indigo)); transition:width 0.25s cubic-bezier(0.4, 0, 0.2, 1); box-shadow:0 0 10px rgba(16, 185, 129, 0.4);"></div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:11.5px; font-family:var(--font-mono); line-height:1;">
+                                <span id="clon-progress-status" class="text-cyan">> Listo para procesar</span>
+                                <span id="clon-progress-percent" class="text-emerald" style="font-weight:700;">0%</span>
+                            </div>
+                        </div>
+                        <div class="audio-card-output" id="output-clonacion" style="display:none;">
+                            <h3>🔊 Audio Masterizado (EBU R128)</h3>
+                            <div id="clon-wavesurfer-container" style="width:100%; height:75px; background:rgba(15,23,42,0.8); border-radius:6px; margin-top:10px; margin-bottom:10px; border:1px solid rgba(255,255,255,0.05);"></div>
+                            <div class="grid-2col" style="gap: 12px; margin-top: 10px; margin-bottom: 10px;">
+                                <button class="btn-master-load" id="btn-load-clon-master" style="margin-top:0;">💿 Consola Principal</button>
+                                <button class="btn-secundario" id="btn-save-clon-preset" style="margin-top:0; border-color:rgba(16, 185, 129, 0.3);">💾 Guardar Voz</button>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:10px; padding:8px; background:rgba(0,0,0,0.3); border-radius:6px;">
+                                <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">📥 Descargar en:</span>
+                                <select id="select-export-format" style="padding:4px 8px; font-size:12px; background:#0b0f19; color:#fff; border:1px solid rgba(255,255,255,0.1); border-radius:4px;">
+                                    <option value="wav">WAV (Master sin pérdidas 24-bit)</option>
+                                    <option value="mp3" selected>MP3 (HQ 320 kbps)</option>
+                                    <option value="aac">AAC / M4A (Apple & Web)</option>
+                                    <option value="flac">FLAC (Audiofilo)</option>
+                                    <option value="ogg">OGG Opus (Streaming)</option>
+                                </select>
+                                <button type="button" class="btn-secundario" id="btn-download-multiformat" style="margin-top:0; padding:4px 12px; font-size:11.5px;">Descargar</button>
+                            </div>
+                            <div id="save-preset-input-group" style="display:none; margin-top:15px; background:rgba(0, 0, 0, 0.3); padding:12px; border-radius:6px; border:1px solid rgba(255, 255, 255, 0.05);">
+                                <label for="new-preset-name" style="display:block; font-size:11.5px; margin-bottom:6px; color:var(--text-muted); font-weight:600;">Nombre para la biblioteca de voces:</label>
+                                <div style="display:flex; gap:10px;">
+                                    <input type="text" id="new-preset-name" placeholder="Ej: Locutor Premium" style="flex:1; padding:8px 12px; background:#000; border:1px solid rgba(255,255,255,0.08); border-radius:4px; color:#fff; font-family:var(--font-main); font-size:13px; outline:none; transition:border-color 0.15s ease;">
+                                    <button type="button" class="btn-primario" id="btn-confirm-save-preset" style="margin-top:0; padding:8px 16px; font-size:12px; font-weight:700;">Confirmar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABS 2: AUDIOLIBRO -->
+            <div class="tab-content" id="tab-audiolibro">
+                <div class="grid-2col">
+                    <div class="daw-panel">
+                        <h2>📚 Creador de Audiolibros & Importador de Historias</h2>
+                        <div class="form-container">
+                            <!-- Conexión e Importación WordPress -->
+                            <div class="daw-sub-group" style="margin-bottom:12px;">
+                                <h3>🔌 Conexión WordPress REST API</h3>
+                                <div style="display:grid; grid-template-columns: 1.5fr 1fr 1.5fr; gap:10px; align-items:flex-end;">
+                                    <div class="input-group">
+                                        <label for="wp-host-input">Servidor / Host WP</label>
+                                        <input type="text" id="wp-host-input" value="wordpress.lan" placeholder="ej: wordpress.lan o 192.168.1.50">
+                                    </div>
+                                    <button class="btn-secundario" id="btn-wp-fetch" style="margin-bottom:0; height:38px;">🔄 Historias</button>
+                                    <div class="input-group">
+                                        <label for="wp-posts-select">Seleccionar Post</label>
+                                        <select id="wp-posts-select" disabled>
+                                            <option value="">Selecciona una historia...</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- DIRECTOR DE ESCENA IA — PANEL MULTI-PROVEEDOR -->
+                            <div class="daw-sub-group" id="ia-director-panel" style="margin-bottom:15px; border:1px solid rgba(167,139,250,0.25); background:rgba(19,17,35,0.7); border-radius:8px; padding:12px;">
+                                <!-- Cabecera del panel -->
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                    <h3 style="color:#c084fc; font-size:12px; margin:0; display:flex; align-items:center; gap:8px;">
+                                        <span>🤖 Director de Escena IA</span>
+                                        <span id="ia-provider-status-badge" class="badge-status badge-offline">🔴 Desconectado</span>
+                                    </h3>
+                                    <div style="display:flex; gap:6px; align-items:center;">
+                                        <button type="button" class="btn-mini-refresh" id="btn-ia-refresh-models" title="Refrescar modelos del proveedor seleccionado">🔄 Modelos</button>
+                                        <button type="button" class="btn-mini-refresh" id="btn-ia-open-editor" title="Gestionar proveedores IA" style="border-color:rgba(167,139,250,0.4); color:#c084fc;">✏️ Proveedores</button>
+                                    </div>
+                                </div>
+                                <!-- Selector de proveedor + modelo -->
+                                <div style="display:grid; grid-template-columns: 1fr 1.5fr auto auto; gap:8px; align-items:flex-end;">
+                                    <div class="input-group" style="margin-bottom:0;">
+                                        <label for="ia-provider-select" style="font-size:10.5px;">Proveedor</label>
+                                        <select id="ia-provider-select" style="height:34px; font-size:12px;">
+                                            <option value="">Cargando...</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group" style="margin-bottom:0;">
+                                        <label for="ia-model-select" style="font-size:10.5px;">Modelo</label>
+                                        <select id="ia-model-select" style="height:34px; font-size:12px;">
+                                            <option value="">Selecciona un modelo...</option>
+                                        </select>
+                                    </div>
+                                    <button type="button" id="btn-dramatizar-lmstudio" class="btn-primario" style="margin-top:0; height:34px; font-size:11.5px; padding:0 14px; background:linear-gradient(135deg, #9333ea, #6366f1); border:none; display:flex; align-items:center; gap:5px;" title="Envía la historia al Director IA para análisis actoral y estructuración dramática">
+                                        <span>🎭 Director IA</span>
+                                    </button>
+                                    <button type="button" id="btn-auto-dramatizar" class="btn-secundario" style="margin-top:0; height:34px; font-size:11.5px; padding:0 12px; border-color:var(--accent-cyan); color:var(--accent-cyan); display:flex; align-items:center; gap:5px;" title="Motor NLP local de alta velocidad sin IA">
+                                        <span>🪄 NLP Local</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="libro-texto" style="margin-bottom:6px;">Texto del Audiolibro / Novela</label>
+                                <textarea id="libro-texto" placeholder="Importa un post de tu WordPress o escribe el contenido de tu historia aquí..." style="height:140px;"></textarea>
+                            </div>
+
+                            <!-- CASTING STUDIO: MATRIZ DE REPARTO CENTRALIZADA -->
+                            <div id="casting-studio-panel" style="display:none; margin-top:12px; padding:12px 14px; background:rgba(15,23,42,0.85); border:1px solid rgba(6,182,212,0.3); border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.5);">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <span style="font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent-cyan);">🎭 Casting Studio · Matriz de Reparto</span>
+                                        <span id="casting-total-characters" style="font-size:10.5px; padding:2px 8px; background:rgba(6,182,212,0.15); border-radius:12px; color:var(--accent-cyan); font-weight:700;">0 Personajes</span>
+                                    </div>
+                                    <span style="font-size:10.5px; color:var(--text-muted);">💡 Cambiar una voz aquí la actualiza en todas sus pistas del libro al instante</span>
+                                </div>
+                                <div id="casting-cards-grid" class="casting-grid"></div>
+                            </div>
+
+                            <!-- Barra visual de personajes detectados -->
+                            <div id="detected-characters-bar" style="display:none; margin-top:10px; padding:10px 14px; background:rgba(15,23,42,0.8); border:1px solid rgba(6,182,212,0.25); border-radius:8px;">
+                                <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--accent-cyan); margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+                                    <span>🎭 Insignias de Voces Asignadas</span>
+                                </div>
+                                <div id="characters-badges-list" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                            </div>
+
+                            <div class="grid-2col" style="gap:15px; margin-top:15px;">
+                                <div class="input-group">
+                                    <label for="libro-idioma">🌐 Idioma del Audiolibro</label>
+                                    <select id="libro-idioma">
+                                        <option value="es" selected>Español (España/Europa) 🇪🇸</option>
+                                        <option value="es">Español (Latinoamérica) 🌎</option>
+                                        <option value="en">Inglés (en)</option>
+                                        <option value="fr">Francés (fr)</option>
+                                        <option value="de">Alemán (de)</option>
+                                        <option value="it">Italiano (it)</option>
+                                        <option value="pt">Portugués (pt)</option>
+                                    </select>
+                                </div>
+                                <div class="input-group" style="align-items: flex-end; justify-content: flex-end;">
+                                    <button class="btn-primario" id="btn-analizar-bloques" style="width:100%;">🔍 Cargar Secuenciador DAW</button>
+                                </div>
+                            </div>
+                            
+                            <!-- AJUSTES FINOS DE SILENCIOS DE NARRACIÓN (PRECISIÓN DAW) -->
+                            <details class="daw-accordion" style="margin-top: 15px;">
+                                <summary>⚙️ Ajustes finos de silencios de narración (ms)</summary>
+                                <div class="grid-2col" style="gap:15px; margin-top:10px; display: grid; grid-template-columns: 1fr 1fr;">
+                                    <div class="input-group">
+                                        <label for="silence-punto-seguido">⏱️ Punto y Seguido</label>
+                                        <input type="range" id="silence-punto-seguido" min="50" max="1000" value="120" step="10" class="daw-fader">
+                                        <span class="fader-val" id="val-silence-punto-seguido">120 ms</span>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="silence-punto-aparte">⏱️ Punto y Aparte</label>
+                                        <input type="range" id="silence-punto-aparte" min="100" max="2000" value="300" step="20" class="daw-fader">
+                                        <span class="fader-val" id="val-silence-punto-aparte">300 ms</span>
+                                    </div>
+                                </div>
+                                <div class="grid-2col" style="gap:15px; margin-top:15px; display: grid; grid-template-columns: 1fr 1fr;">
+                                    <div class="input-group">
+                                        <label for="silence-parrafo">⏱️ Cambio de Párrafo</label>
+                                        <input type="range" id="silence-parrafo" min="100" max="3000" value="500" step="20" class="daw-fader">
+                                        <span class="fader-val" id="val-silence-parrafo">500 ms</span>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="silence-locutor">⏱️ Cambio de Locutor</label>
+                                        <input type="range" id="silence-locutor" min="50" max="2000" value="250" step="10" class="daw-fader">
+                                        <span class="fader-val" id="val-silence-locutor">250 ms</span>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+ 
+                    <div class="daw-panel">
+                        <h2>🎚️ Sequencer & Editor de Pistas DAW</h2>
+                        <p class="text-muted" style="margin-bottom:15px;">Ajusta y pre-escucha cada bloque de voz de forma independiente:</p>
+                        
+                        <!-- DAW SESSION MANAGER BOARD -->
+                        <div class="daw-session-toolbar" style="display:flex; justify-content:space-between; align-items:center; background:#131930; border:1px solid #222842; padding:10px 15px; border-radius:8px; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="font-size:12px; font-weight:700; color:var(--text-cyan);">📂 PROYECTO DAW:</span>
+                                <span id="daw-current-project-name" style="font-size:12px; font-family:monospace; color:#fff; font-weight:bold;">[Sin Guardar]</span>
+                            </div>
+                            <div style="display:flex; gap:10px;">
+                                <button type="button" class="btn-secundario" id="btn-daw-guardar-proyecto" style="margin-top:0; padding:6px 12px; font-size:11px; font-weight:600; display:none;">💾 Guardar Proyecto</button>
+                                <button type="button" class="btn-secundario" id="btn-daw-cargar-proyecto" style="margin-top:0; padding:6px 12px; font-size:11px; font-weight:600;">📂 Cargar Proyecto</button>
+                            </div>
+                        </div>
+
+                        <!-- BATCH UTILITY BOARD (PRO MIXER STRIP) -->
+                        <div class="batch-mixer-strip" style="display:none; margin-bottom:20px; padding:15px; background:rgba(19, 25, 48, 0.95); border-radius:10px; border:1px solid rgba(99, 102, 241, 0.15); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45); gap:20px; flex-wrap:wrap;">
+                            <!-- Grupo 1: Asignación de Voz por Lote -->
+                            <div style="flex: 2; min-width: 290px; display: flex; flex-direction: column; gap: 8px;">
+                                <label for="batch-voice-select" style="font-size: 11px; font-weight: 700; color: var(--text-cyan); text-transform: uppercase; letter-spacing: 0.05em; margin: 0;">🎛️ Asignar Voz por Lote</label>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                                    <select id="batch-voice-select" class="dropdown-presets" style="flex: 1; min-width: 150px; padding: 8px; background: #090b14; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff; font-size: 12px; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='var(--accent-indigo)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'"></select>
+                                    <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                        <button type="button" class="btn-secundario" id="btn-apply-batch-voice" style="margin-top:0; padding: 8px 12px; font-size: 11px; font-weight:600; white-space: nowrap; border-radius: 6px;">👥 Todas</button>
+                                        <button type="button" class="btn-secundario" id="btn-apply-narrator-voice" style="margin-top:0; padding: 8px 12px; font-size: 11px; font-weight:600; white-space: nowrap; border-radius: 6px;">📖 Narrador</button>
+                                        <button type="button" class="btn-secundario" id="btn-apply-dialog-voice" style="margin-top:0; padding: 8px 12px; font-size: 11px; font-weight:600; white-space: nowrap; border-radius: 6px;">🎭 Diálogos</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Grupo 2: Velocidad Global -->
+                            <div style="flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 8px; justify-content: space-between;">
+                                <label for="batch-speed-slider" style="font-size: 11px; font-weight: 700; color: var(--text-cyan); text-transform: uppercase; letter-spacing: 0.05em; margin: 0;">⚡ Velocidad Global</label>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="range" id="batch-speed-slider" min="0.5" max="1.8" value="1.0" step="0.1" style="flex: 1; height: 6px;" class="daw-fader">
+                                    <span id="val-batch-speed-slider" style="font-size: 12px; font-family: monospace; color: var(--text-emerald); font-weight: 700; width: 35px; text-align: center;">1.0x</span>
+                                    <button type="button" class="btn-secundario" id="btn-apply-batch-speed" style="margin-top:0; padding: 8px 12px; font-size: 11px; font-weight:600; white-space: nowrap; border-radius: 6px;">Aplicar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="daw-sequencer-timeline" id="sequencer-blocks">
+                            <div class="empty-state">
+                                <span>⚠️ *Analiza un texto o historia de WordPress para desplegar el secuenciador.*</span>
+                            </div>
+                        </div>
+
+                        <!-- Consola de Progreso del Compilador de Audiolibro -->
+                        <div class="status-console" id="console-audiolibro" style="margin-top: 15px; display: none;">
+                            <span class="console-line text-muted">> Esperando compilación de audiolibro...</span>
+                        </div>
+
+                        <!-- Barra de Progreso Premium Reactiva del Audiolibro -->
+                        <div id="libro-progress-container" style="display:none; margin-top:15px; padding:12px; background:rgba(0,0,0,0.25); border-radius:6px; border:1px solid rgba(255,255,255,0.03);">
+                            <div class="progress-bar-glow" style="width:100%; height:8px; background:rgba(255,255,255,0.05); border-radius:4px; overflow:hidden; border:1px solid rgba(255,255,255,0.08);">
+                                <div id="libro-progress-fill" style="width:0%; height:100%; background:linear-gradient(90deg, var(--accent-emerald), var(--accent-indigo)); transition:width 0.25s cubic-bezier(0.4, 0, 0.2, 1); box-shadow:0 0 10px rgba(16, 185, 129, 0.4);"></div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:11.5px; font-family:var(--font-mono); line-height:1;">
+                                <span id="libro-progress-status" class="text-cyan">> Listo para procesar</span>
+                                <span id="libro-progress-percent" class="text-emerald" style="font-weight:700;">0%</span>
+                            </div>
+                        </div>
+ 
+                        <div class="daw-sequencer-actions" style="display:none; margin-top:20px; gap:15px; flex-wrap:wrap; align-items:center;">
+                            <button class="btn-primario" id="btn-masterizar-audiolibro" style="flex:2; min-width:180px;">💾 Compilar Single WAV</button>
+                            <button class="btn-primario" id="btn-compilar-capitulos-zip" style="flex:2; min-width:180px; background:linear-gradient(135deg, var(--accent-indigo), #4f46e5);">📦 Compilar Capítulos (ZIP)</button>
+                            <button class="btn-stop-proc" id="btn-cancelar-compilacion" style="display:none; flex:1; min-width:150px; margin-top:0;">🛑 Cancelar</button>
+                            <span class="status-led" id="status-sequencer">COMPILADOR APAGADO</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABS 3: PODCAST -->
+            <div class="tab-content" id="tab-podcast">
+                <div class="grid-2col">
+                    <div class="daw-panel">
+                        <h2>🎙️ Guión y Configuración de Podcast</h2>
+                        <form id="form-podcast" class="form-container">
+                            <div class="input-group">
+                                <label for="pod-texto">✍️ Guión del Podcast</label>
+                                <textarea id="pod-texto" placeholder="Presentador: Hola a todos, hoy hablaremos de Inteligencia Artificial.&#10;Invitado: Un saludo, encantado de participar y debatir." style="height:150px;" required></textarea>
+                            </div>
+
+                            <div class="grid-2col" style="gap:15px; margin-top:10px;">
+                                <div class="input-group">
+                                    <label for="pod-host">👤 Voz del Presentador/a</label>
+                                    <select id="pod-host" class="dropdown-presets" required></select>
+                                </div>
+                                <div class="input-group">
+                                    <label for="pod-guest">👤 Voz del Invitado/a</label>
+                                    <select id="pod-guest" class="dropdown-presets" required></select>
+                                </div>
+                            </div>
+
+                            <div class="grid-2col" style="gap:15px; margin-top:10px;">
+                                <div class="input-group">
+                                    <label for="pod-intro">🎵 Jingle de Entrada (Intro)</label>
+                                    <select id="pod-intro" class="dropdown-jingles">
+                                        <option value="Ninguno">Ninguno</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label for="pod-outro">🎵 Jingle de Salida (Outro)</label>
+                                    <select id="pod-outro" class="dropdown-jingles">
+                                        <option value="Ninguno">Ninguno</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid-2col" style="gap:15px; margin-top:10px;">
+                                <div class="input-group">
+                                    <label for="pod-idioma">🌐 Idioma de Grabación</label>
+                                    <select id="pod-idioma">
+                                        <option value="es" selected>Español (España/Europa) 🇪🇸</option>
+                                        <option value="es">Español (Latinoamérica) 🌎</option>
+                                        <option value="en">Inglés (en)</option>
+                                        <option value="fr">Francés (fr)</option>
+                                        <option value="de">Alemán (de)</option>
+                                    </select>
+                                </div>
+                                <div class="input-group" style="align-items:flex-end; justify-content:flex-end;">
+                                    <button type="submit" class="btn-primario" style="width:100%;">⚡ Generar y Montar Podcast</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="daw-panel panel-consola">
+                        <h2>📊 Consola de Render de Podcast</h2>
+                        <div class="status-console" id="console-podcast">
+                            <span class="console-line text-muted">> Esperando guión para renderizar...</span>
+                        </div>
+                        <div class="audio-card-output" id="output-podcast" style="display:none;">
+                            <h3>🔊 Podcast Compilado</h3>
+                            <button class="btn-master-load" id="btn-load-podcast-master">💿 Cargar en Consola Principal</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABS 4: MEZCLADOR MULTIPISTA -->
+            <div class="tab-content" id="tab-mezclador">
+                <div class="grid-2col">
+                    <div class="daw-panel">
+                        <h2>🎚️ Mezclador Multipista & Audio Ducking</h2>
+                        <form id="form-mezclador" class="form-container">
+                            <div class="daw-sub-group" style="margin-bottom:15px;">
+                                <h3>🎤 Canal A: Locución de Voz</h3>
+                                <div class="file-drop-area">
+                                    <label for="mix-audio-voz">📂 Subir Pista de Voz</label>
+                                    <input type="file" id="mix-audio-voz" accept="audio/*" required>
+                                    <span class="file-name-label" id="mix-voz-label">Ninguna pista seleccionada</span>
+                                </div>
+                            </div>
+
+                            <div class="daw-sub-group" style="margin-bottom:15px;">
+                                <h3>🎵 Canal B: Música de Fondo</h3>
+                                <div class="file-drop-area">
+                                    <label for="mix-audio-musica">📂 Subir Pista de Música</label>
+                                    <input type="file" id="mix-audio-musica" accept="audio/*" required>
+                                    <span class="file-name-label" id="mix-musica-label">Ninguna pista seleccionada</span>
+                                </div>
+                            </div>
+
+                            <div class="grid-2col" style="gap:15px;">
+                                <div class="input-group">
+                                    <label for="mix-ducking">🎛️ Atenuación Ducking</label>
+                                    <input type="range" id="mix-ducking" min="-30" max="0" value="-16" step="2" class="daw-fader">
+                                    <span class="fader-val" id="val-mix-ducking">-16 dB</span>
+                                </div>
+                                <div class="input-group">
+                                    <label for="mix-music-vol">🔊 Volumen de la Música</label>
+                                    <input type="range" id="mix-music-vol" min="-25" max="0" value="-6" step="1" class="daw-fader">
+                                    <span class="fader-val" id="val-mix-music-vol">-6 dB</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primario" style="margin-top:20px; width:100%;">🎛️ Ejecutar Mezcla & Masterización</button>
+                        </form>
+                    </div>
+
+                    <div class="daw-panel panel-consola">
+                        <h2>📊 Consola DAW Multipista</h2>
+                        <div class="status-console" id="console-mezclador">
+                            <span class="console-line text-muted">> Esperando pistas de audio para mezclar...</span>
+                        </div>
+                        <div class="audio-card-output" id="output-mezclador" style="display:none;">
+                            <h3>🔊 Mezcla Masterizada</h3>
+                            <button class="btn-master-load" id="btn-load-mezcla-master">💿 Cargar en Consola Principal</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABS 5: DOBLAJE TRANSLINGÜE -->
+            <div class="tab-content" id="tab-doblaje">
+                <div class="grid-2col">
+                    <div class="daw-panel">
+                        <h2>🌐 Traductor Translingüe & Doblaje</h2>
+                        <form id="form-doblaje" class="form-container">
+                            <div class="daw-sub-group" style="margin-bottom:15px;">
+                                <h3>🎤 Clip de Voz Original a Clonar</h3>
+                                <div class="file-drop-area">
+                                    <label for="dob-audio-origen">📂 Subir Audio de la Voz Original</label>
+                                    <input type="file" id="dob-audio-origen" accept="audio/*" required>
+                                    <span class="file-name-label" id="dob-origen-label">Ningún audio cargado</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="dob-texto">✍️ Texto traducido en el idioma de destino</label>
+                                <textarea id="dob-texto" placeholder="Escribe la traducción correspondiente al audio original en el idioma de destino..." required></textarea>
+                            </div>
+
+                            <div class="grid-2col" style="gap:15px; margin-top:15px;">
+                                <div class="input-group">
+                                    <label for="dob-idioma">🌐 Idioma de Doblaje</label>
+                                    <select id="dob-idioma">
+                                        <option value="en">Inglés (en)</option>
+                                        <option value="es" selected>Español (España/Europa) 🇪🇸</option>
+                                        <option value="es">Español (Latinoamérica) 🌎</option>
+                                        <option value="fr">Francés (fr)</option>
+                                        <option value="de">Alemán (de)</option>
+                                        <option value="it">Italiano (it)</option>
+                                        <option value="pt">Portugués (pt)</option>
+                                    </select>
+                                </div>
+                                <div class="input-group" style="align-items:flex-end; justify-content:flex-end;">
+                                    <button type="submit" class="btn-primario" style="width:100%;">🌍 Iniciar Doblaje Translingüe</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="daw-panel panel-consola">
+                        <h2>📊 Procesador Clínico de Doblaje</h2>
+                        <div class="status-console" id="console-doblaje">
+                            <span class="console-line text-muted">> Esperando locución y texto de doblaje...</span>
+                        </div>
+                        <div class="audio-card-output" id="output-doblaje" style="display:none;">
+                            <h3>🔊 Doblaje Masterizado</h3>
+                            <button class="btn-master-load" id="btn-load-doblaje-master">💿 Cargar en Consola Principal</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- TABS 7: LABORATORIO -->
+            <div class="tab-content" id="tab-laboratorio">
+                <div class="grid-3col">
+                    <!-- Columna 1: Canales y Pesos -->
+                    <div class="daw-panel">
+                        <h2>🧬 Voice Blender / Mezclador Neural</h2>
+                        <form id="form-laboratorio" class="form-container">
+                            <div class="input-group" style="margin-bottom:15px;">
+                                <label for="lab-nombre">Nombre de la Voz Híbrida</label>
+                                <input type="text" id="lab-nombre" placeholder="ej: Voz_Hibrida_Nueva" required>
+                            </div>
+
+                            <div class="daw-sub-group" style="margin-bottom:10px;">
+                                <h3>👤 Voz A (Principal)</h3>
+                                <div class="grid-2col" style="gap:10px; margin-top:5px;">
+                                    <select id="lab-voz-a" class="dropdown-presets"></select>
+                                    <div class="file-drop-area compact">
+                                        <label for="lab-audio-a">📁 O importar A</label>
+                                        <input type="file" id="lab-audio-a" accept="audio/*">
+                                    </div>
+                                </div>
+                                <input type="range" id="lab-peso-a" min="0" max="100" value="50" step="5" class="daw-fader">
+                                <span class="fader-val" id="val-lab-peso-a">Peso A: 50%</span>
+                            </div>
+
+                            <div class="daw-sub-group" style="margin-bottom:10px;">
+                                <h3>👤 Voz B (Secundaria)</h3>
+                                <div class="grid-2col" style="gap:10px; margin-top:5px;">
+                                    <select id="lab-voz-b" class="dropdown-presets"></select>
+                                    <div class="file-drop-area compact">
+                                        <label for="lab-audio-b">📁 O importar B</label>
+                                        <input type="file" id="lab-audio-b" accept="audio/*">
+                                    </div>
+                                </div>
+                                <input type="range" id="lab-peso-b" min="0" max="100" value="50" step="5" class="daw-fader">
+                                <span class="fader-val" id="val-lab-peso-b">Peso B: 50%</span>
+                            </div>
+
+                            <div class="daw-sub-group">
+                                <h3>👤 Voz C (Opcional)</h3>
+                                <div class="grid-2col" style="gap:10px; margin-top:5px;">
+                                    <select id="lab-voz-c" class="dropdown-presets">
+                                        <option value="Ninguno">Ninguno</option>
+                                    </select>
+                                    <div class="file-drop-area compact">
+                                        <label for="lab-audio-c">📁 O importar C</label>
+                                        <input type="file" id="lab-audio-c" accept="audio/*">
+                                    </div>
+                                </div>
+                                <input type="range" id="lab-peso-c" min="0" max="100" value="0" step="5" class="daw-fader">
+                                <span class="fader-val" id="val-lab-peso-c">Peso C: 0%</span>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Columna 2: Algoritmos y Afinación -->
+                    <div class="daw-panel">
+                        <h2>⚙️ Método & Afinación Neural</h2>
+                        <div class="form-container">
+                            <div class="input-group">
+                                <label for="lab-metodo">Método de Hibridación</label>
+                                <select id="lab-metodo">
+                                    <option value="Concatenación Proporcional" selected>Concatenación Proporcional</option>
+                                    <option value="Fusión por Superposición">Fusión por Superposición</option>
+                                    <option value="Intercalado de Micro-segmentos">Intercalado de Micro-segmentos</option>
+                                </select>
+                            </div>
+
+                            <div class="daw-sub-group" style="margin-top:15px;">
+                                <h3>🛠️ Post-Procesamiento Clínico</h3>
+                                <div class="input-group" style="margin-top:10px;">
+                                    <label for="lab-pitch">🎼 Afinación / Pitch (Semitonos)</label>
+                                    <input type="range" id="lab-pitch" min="-6.0" max="6.0" value="0.0" step="0.5" class="daw-fader">
+                                    <span class="fader-val" id="val-lab-pitch">0.0 Semitonos (Normal)</span>
+                                </div>
+                                <div class="checkbox-group" style="margin-top:15px;">
+                                    <input type="checkbox" id="lab-noise" checked>
+                                    <label for="lab-noise">🧹 Reducción de Ruido Espectral</label>
+                                </div>
+                                <div class="checkbox-group" style="margin-top:10px;">
+                                    <input type="checkbox" id="lab-norm" checked>
+                                    <label for="lab-norm">🔊 Normalización de Volumen</label>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn-primario" id="btn-hibridar-fusionar" style="margin-top:20px; width:100%;">🧬 Fusionar & Generar Master</button>
+                        </div>
+                    </div>
+
+                    <!-- Columna 3: Consola de Salida -->
+                    <div class="daw-panel panel-consola">
+                        <h2>📊 Monitor Neural</h2>
+                        <div class="status-console" id="console-laboratorio">
+                            <span class="console-line text-muted">> Esperando fusión neural en el Laboratorio...</span>
+                        </div>
+                        <div class="audio-card-output" id="output-laboratorio" style="display:none;">
+                            <h3>🔊 Preset Neural Creado</h3>
+                            <span class="status-badge success">PRESET GUARDADO</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABS 8: BIBLIOTECA -->
+            <div class="tab-content" id="tab-biblioteca">
+                <div class="grid-3col">
+                    <!-- Subir Preset -->
+                    <div class="daw-panel">
+                        <h2>💾 Guardar Preset de Voz</h2>
+                        <form id="form-biblioteca-preset" class="form-container">
+                            <div class="input-group">
+                                <label for="lib-preset-nombre">Nombre de la Voz</label>
+                                <input type="text" id="lib-preset-nombre" placeholder="ej: Voz_Clonada_Nueva" required>
+                            </div>
+                            <div class="daw-sub-group" style="margin-top:15px;">
+                                <h3>📂 Audios de Muestra (se fusionarán)</h3>
+                                <div class="file-drop-area">
+                                    <label for="lib-preset-audios">Subir archivos WAV/MP3</label>
+                                    <input type="file" id="lib-preset-audios" accept="audio/*" multiple required>
+                                    <span class="file-name-label" id="lib-preset-label">Ninguna muestra seleccionada</span>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primario" style="margin-top:20px; width:100%;">💾 Registrar Preset de Voz</button>
+                        </form>
+                    </div>
+
+                    <!-- Eliminar Preset -->
+                    <div class="daw-panel">
+                        <h2>🗑️ Administrar Voces</h2>
+                        <div class="form-container">
+                            <div class="input-group">
+                                <label for="lib-presets-eliminar">Biblioteca de Voces Activas</label>
+                                <select id="lib-presets-eliminar" class="dropdown-presets"></select>
+                            </div>
+                            <button type="button" class="btn-stop-proc" id="btn-eliminar-preset" style="margin-top:20px; width:100%;">❌ Eliminar Voz de la Biblioteca</button>
+                        </div>
+                    </div>
+
+                    <!-- Jingles -->
+                    <div class="daw-panel">
+                        <h2>🎵 Biblioteca de Jingles & Efectos</h2>
+                        <form id="form-biblioteca-jingle" class="form-container">
+                            <div class="daw-sub-group">
+                                <h3>📂 Subir archivo de audio (Cortinilla)</h3>
+                                <div class="file-drop-area">
+                                    <label for="lib-jingle-file">Subir Jingle WAV/MP3</label>
+                                    <input type="file" id="lib-jingle-file" accept="audio/*" required>
+                                    <span class="file-name-label" id="lib-jingle-label">Ningún archivo cargado</span>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primario" style="margin-top:20px; width:100%;">🎵 Registrar Jingle en Biblioteca</button>
+                        </form>
+                    </div>
+                 </div>
+             </div>
+
+             <!-- ================================================================ -->
+             <!-- TAB ASR: VIBEVOICE-ASR — TRANSCRIPCIÓN CON DIARIZACIÓN         -->
+             <!-- ================================================================ -->
+             <div class="tab-content" id="tab-asr">
+                 <div class="grid-2col" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+
+                     <!-- PANEL IZQUIERDO: TRANSCRIPCIÓN -->
+                     <div class="daw-panel" style="grid-column: 1 / 2;">
+                         <h2>🎙️ Transcripción de Audio — VibeVoice ASR</h2>
+                         <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:16px;">
+                             Motor: <code style="color:#22d3ee;">microsoft/VibeVoice-ASR-HF</code> &bull; 60 min máx &bull; +50 idiomas &bull; Diarización de hablantes
+                         </p>
+
+                         <!-- Estado del modelo ASR -->
+                         <div id="asr-estado-badge" style="
+                             display: flex; align-items: center; gap: 10px;
+                             padding: 8px 14px; border-radius: 8px; margin-bottom: 16px;
+                             background: rgba(15,23,42,0.7); border: 1px solid rgba(34,211,238,0.2);
+                         ">
+                             <span id="asr-estado-dot" style="width:10px; height:10px; border-radius:50%; background:#64748b; display:inline-block; transition: background 0.3s;"></span>
+                             <span id="asr-estado-texto" style="color:#94a3b8; font-size:0.82rem;">Estado ASR: comprobando...</span>
+                             <span id="asr-vram-texto" style="color:#64748b; font-size:0.78rem; margin-left:auto;"></span>
+                             <button id="btn-asr-liberar" class="btn-stop-proc" style="padding:4px 10px; font-size:0.75rem; display:none;" onclick="asrLiberar()">
+                                 🗑️ Liberar VRAM
+                             </button>
+                         </div>
+
+                         <form id="form-asr-transcribir" class="form-container">
+                             <div class="daw-sub-group">
+                                 <h3>📂 Audio a Transcribir</h3>
+                                 <div class="file-drop-area" id="asr-drop-area" style="
+                                     border: 2px dashed rgba(34,211,238,0.4); border-radius:10px;
+                                     padding: 30px; text-align:center; cursor:pointer;
+                                     transition: border-color 0.3s, background 0.3s;
+                                 "
+                                     ondragover="event.preventDefault(); this.style.borderColor='#22d3ee'; this.style.background='rgba(34,211,238,0.06)';"
+                                     ondragleave="this.style.borderColor='rgba(34,211,238,0.4)'; this.style.background=''"
+                                     ondrop="asrHandleDrop(event)"
+                                     onclick="document.getElementById('asr-audio-input').click()"
+                                 >
+                                     <div style="font-size:2rem; margin-bottom:8px;">🎙️</div>
+                                     <p style="color:#94a3b8; margin:0;">Arrastra un WAV, MP3, FLAC u OGG aquí<br><span style="color:#64748b; font-size:0.8rem;">o haz clic para seleccionar</span></p>
+                                     <span id="asr-audio-label" style="color:#22d3ee; font-size:0.82rem; margin-top:8px; display:block;"></span>
+                                 </div>
+                                 <input type="file" id="asr-audio-input" accept="audio/*" style="display:none;" onchange="asrSetFile(this.files[0])">
+                             </div>
+
+                             <div class="input-group" style="margin-top:14px;">
+                                 <label for="asr-hotwords">🔑 Hotwords (opcional)</label>
+                                 <input type="text" id="asr-hotwords" placeholder="ej: María, Carlos, XTTS, Inteligencia Artificial"
+                                     style="width:100%; background:rgba(15,23,42,0.7); border:1px solid rgba(100,116,139,0.3); color:#e2e8f0; border-radius:8px; padding:9px 12px;">
+                                 <small style="color:#64748b;">Términos específicos para mejorar el reconocimiento</small>
+                             </div>
+
+                             <button type="submit" class="btn-primario" style="margin-top:18px; width:100%;" id="btn-asr-transcribir">
+                                 ▶️ Transcribir Audio
+                             </button>
+                         </form>
+                     </div>
+
+                     <!-- PANEL DERECHO: VERIFICACIÓN TTS -->
+                     <div class="daw-panel" style="grid-column: 2 / 3;">
+                         <h2>✅ Verificación de Fidelidad TTS</h2>
+                         <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:16px;">
+                             Transcribe un audio generado por TTS y compáralo con el texto original para detectar errores.
+                         </p>
+
+                         <form id="form-asr-verificar" class="form-container">
+                             <div class="daw-sub-group">
+                                 <h3>📂 Audio TTS a Verificar</h3>
+                                 <div class="file-drop-area" id="asr-qa-drop-area" style="
+                                     border: 2px dashed rgba(167,139,250,0.4); border-radius:10px;
+                                     padding: 24px; text-align:center; cursor:pointer;
+                                     transition: border-color 0.3s, background 0.3s;
+                                 "
+                                     ondragover="event.preventDefault(); this.style.borderColor='#a78bfa'; this.style.background='rgba(167,139,250,0.06)';"
+                                     ondragleave="this.style.borderColor='rgba(167,139,250,0.4)'; this.style.background=''"
+                                     ondrop="asrQaHandleDrop(event)"
+                                     onclick="document.getElementById('asr-qa-input').click()"
+                                 >
+                                     <div style="font-size:2rem; margin-bottom:8px;">🔊</div>
+                                     <p style="color:#94a3b8; margin:0;">Arrastra el audio generado por TTS<br><span style="color:#64748b; font-size:0.8rem;">o haz clic para seleccionar</span></p>
+                                     <span id="asr-qa-label" style="color:#a78bfa; font-size:0.82rem; margin-top:8px; display:block;"></span>
+                                 </div>
+                                 <input type="file" id="asr-qa-input" accept="audio/*" style="display:none;" onchange="asrQaSetFile(this.files[0])">
+                             </div>
+
+                             <div class="input-group" style="margin-top:14px;">
+                                 <label for="asr-qa-texto">Texto Original (enviado al TTS)</label>
+                                 <textarea id="asr-qa-texto" rows="4" placeholder="Pega aquí el texto exacto que se usó para generar el TTS..."
+                                     style="width:100%; background:rgba(15,23,42,0.7); border:1px solid rgba(100,116,139,0.3); color:#e2e8f0; border-radius:8px; padding:9px 12px; resize:vertical;"></textarea>
+                             </div>
+
+                             <button type="submit" class="btn-primario" style="margin-top:18px; width:100%; background: linear-gradient(135deg,#7c3aed,#a78bfa);" id="btn-asr-verificar">
+                                 ✅ Verificar Fidelidad
+                             </button>
+                         </form>
+
+                         <!-- RESULTADO DE VERIFICACIÓN -->
+                         <div id="asr-qa-resultado" style="display:none; margin-top:20px;">
+                             <div id="asr-qa-score-bar" style="
+                                 border-radius:10px; padding:14px 18px; margin-bottom:14px;
+                                 background: rgba(15,23,42,0.8); border: 1px solid rgba(167,139,250,0.3);
+                             ">
+                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                     <span style="font-size:1.1rem; font-weight:600;" id="asr-qa-calidad-label">—</span>
+                                     <span style="font-size:1.5rem; font-weight:700; color:#22d3ee;" id="asr-qa-score-label">0%</span>
+                                 </div>
+                                 <div style="background:rgba(100,116,139,0.2); border-radius:6px; height:8px; overflow:hidden;">
+                                     <div id="asr-qa-score-fill" style="height:100%; width:0%; background:linear-gradient(90deg,#22d3ee,#a78bfa); transition:width 0.8s ease; border-radius:6px;"></div>
+                                 </div>
+                                 <div style="display:flex; justify-content:space-between; margin-top:8px; color:#94a3b8; font-size:0.8rem;">
+                                     <span>Similitud: <strong id="asr-qa-similarity">-</strong></span>
+                                     <span>WER: <strong id="asr-qa-wer">-</strong></span>
+                                     <span>Palabras orig/trans: <strong id="asr-qa-words">-</strong></span>
+                                 </div>
+                             </div>
+                             <div id="asr-qa-diff-container" style="
+                                 background: rgba(15,23,42,0.7); border: 1px solid rgba(100,116,139,0.2);
+                                 border-radius:8px; padding:12px; font-size:0.84rem; line-height:1.7;
+                                 max-height:200px; overflow-y:auto;
+                             "></div>
+                         </div>
+                     </div>
+                 </div>
+
+                 <!-- RESULTADOS DE TRANSCRIPCIÓN — ANCHO COMPLETO -->
+                 <div id="asr-resultado-container" style="display:none; margin-top:20px;">
+                     <div class="daw-panel panel-consola" style="width:100%;">
+                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                             <h3>📝 Transcripción Estructurada</h3>
+                             <div style="display:flex; gap:10px; align-items:center;">
+                                 <span id="asr-resultado-meta" style="color:#94a3b8; font-size:0.8rem;"></span>
+                                 <button onclick="asrCopiarTexto()" class="btn-secundario" style="padding:5px 12px; font-size:0.8rem;">📋 Copiar Texto</button>
+                                 <button onclick="asrExportarJSON()" class="btn-secundario" style="padding:5px 12px; font-size:0.8rem;">💾 Exportar JSON</button>
+                             </div>
+                         </div>
+                         <!-- Texto completo -->
+                         <div id="asr-texto-completo" style="
+                             background:rgba(15,23,42,0.6); border:1px solid rgba(34,211,238,0.15);
+                             border-radius:8px; padding:14px; color:#e2e8f0; font-size:0.9rem;
+                             line-height:1.8; margin-bottom:16px; max-height:120px; overflow-y:auto;
+                         "></div>
+                         <!-- Tabla de segmentos -->
+                         <div style="overflow-x:auto;">
+                             <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+                                 <thead>
+                                     <tr style="border-bottom: 1px solid rgba(100,116,139,0.3);">
+                                         <th style="text-align:left; padding:8px 12px; color:#64748b; font-weight:500; width:130px;">Hablante</th>
+                                         <th style="text-align:left; padding:8px 12px; color:#64748b; font-weight:500; width:110px;">Tiempo</th>
+                                         <th style="text-align:left; padding:8px 12px; color:#64748b; font-weight:500;">Texto</th>
+                                     </tr>
+                                 </thead>
+                                 <tbody id="asr-tabla-segmentos"></tbody>
+                             </table>
+                         </div>
+                     </div>
+                 </div>
+             </div>
+             <!-- FIN TAB ASR -->
+
+        <!-- FOOTER ULTRA-PREMIUM DE ESTUDIO DAW -->
+        <footer class="app-footer">
+            <div class="footer-glass-bar">
+                <!-- Columna Izquierda: Branding y Hardware -->
+                <div class="footer-section footer-left">
+                    <div class="footer-brand-badge">
+                        <span class="live-dot-glow"></span>
+                        <span class="brand-title">Coqui XTTS v2 Studio <span class="brand-pro-pill">PRO v2.4</span></span>
+                    </div>
+                    <div class="footer-hw-info">
+                        <span class="hw-chip-icon">⚡</span>
+                        <span class="hw-text">NVIDIA GeForce RTX 4060 Ti • CUDA 12.1 • TF32</span>
+                    </div>
+                </div>
+
+                <!-- Columna Central: API Endpoint Interactiva -->
+                <div class="footer-section footer-center">
+                    <div class="api-dock">
+                        <span class="api-dock-label">API REST</span>
+                        <div class="api-code-wrapper">
+                            <span class="api-protocol-badge">HTTP</span>
+                            <code id="api-url-text" class="api-code-val">http://localhost:5002</code>
+                        </div>
+                        <button type="button" class="btn-copy-api-dock" id="btn-copy-api-url" title="Copiar URL del servidor API">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span id="btn-copy-text">Copiar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Enlaces Rápidos y Docs -->
+                <div class="footer-section footer-right">
+                    <nav class="footer-quick-nav">
+                        <a href="/docs" target="_blank" class="footer-nav-btn">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                            <span>Swagger Docs</span>
+                        </a>
+                        <a href="/api/stats" target="_blank" class="footer-nav-btn">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="20" x2="18" y2="10"></line>
+                                <line x1="12" y1="20" x2="12" y2="4"></line>
+                                <line x1="6" y1="20" x2="6" y2="14"></line>
+                            </svg>
+                            <span>Telemetría</span>
+                        </a>
+                        <a href="https://github.com/coqui-ai/TTS" target="_blank" rel="noopener noreferrer" class="footer-nav-btn highlight">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                            <span>Coqui Engine</span>
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- MODAL PREMIUM DE PROYECTOS DAW -->
+    <div id="daw-proyectos-modal" class="modal-premium">
+        <div class="modal-premium-content">
+            <h3 style="margin-top:0; color:var(--accent-cyan); font-size:16px; border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+                <span>📂 Proyectos DAW Guardados</span>
+                <button type="button" id="btn-cerrar-proyectos-modal" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer; font-weight:800;">&times;</button>
+            </h3>
+            
+            <div id="proyectos-modal-lista" style="max-height:300px; overflow-y:auto; margin-top:15px; display:flex; flex-direction:column; gap:10px;">
+                <div style="color:var(--text-muted); text-align:center; padding:20px;">Cargando lista de proyectos locales...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAL: EDITOR DE PROVEEDORES IA
+         ==================================================================== -->
+    <div id="ia-providers-modal" style="display:none; position:fixed; inset:0; z-index:9000; background:rgba(0,0,0,0.75); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); align-items:center; justify-content:center;">
+        <div style="background:#0d1221; border:1px solid rgba(167,139,250,0.3); border-radius:14px; width:min(760px, 95vw); max-height:90vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,0.7); padding:24px;">
+            <!-- Header del modal -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.07);">
+                <div>
+                    <h2 style="margin:0; font-size:16px; color:#c084fc; display:flex; align-items:center; gap:8px;">
+                        🤖 Editor de Proveedores IA
+                    </h2>
+                    <p style="margin:4px 0 0; font-size:11.5px; color:var(--text-muted);">Configura y gestiona tus proveedores de IA. Las claves API se guardan en local.</p>
+                </div>
+                <button id="btn-cerrar-ia-modal" style="background:none; border:none; color:var(--text-muted); font-size:22px; cursor:pointer; line-height:1;" title="Cerrar">&times;</button>
+            </div>
+
+            <!-- Lista de proveedores existentes -->
+            <div id="ia-providers-list" style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;"></div>
+
+            <!-- Formulario: Añadir / Editar proveedor -->
+            <div id="ia-provider-form" style="background:rgba(167,139,250,0.05); border:1px solid rgba(167,139,250,0.2); border-radius:10px; padding:16px;">
+                <h3 style="margin:0 0 12px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:#c084fc;" id="ia-form-title">➕ Añadir Proveedor</h3>
+                <input type="hidden" id="ia-form-id" value="">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="input-group" style="margin-bottom:0;">
+                        <label for="ia-form-nombre" style="font-size:11px;">Nombre</label>
+                        <input type="text" id="ia-form-nombre" placeholder="Ej: Mi OpenAI Privado">
+                    </div>
+                    <div class="input-group" style="margin-bottom:0;">
+                        <label for="ia-form-tipo" style="font-size:11px;">Tipo de API</label>
+                        <select id="ia-form-tipo">
+                            <option value="lmstudio">LM Studio / Local OpenAI-compat</option>
+                            <option value="openai">OpenAI (api.openai.com)</option>
+                            <option value="anthropic">Anthropic / Claude</option>
+                            <option value="custom_openai">Custom OpenAI-compatible (Ollama, Groq, Mistral…)</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:12px; margin-top:12px;">
+                    <div class="input-group" style="margin-bottom:0;">
+                        <label for="ia-form-host" style="font-size:11px;">Host / Endpoint base</label>
+                        <input type="text" id="ia-form-host" placeholder="http://192.168.1.52:1234">
+                    </div>
+                    <div class="input-group" style="margin-bottom:0;">
+                        <label for="ia-form-apikey" style="font-size:11px;">API Key <span style="color:var(--text-muted); font-weight:400;">(opcional para local)</span></label>
+                        <input type="password" id="ia-form-apikey" placeholder="sk-... (dejar vacío si local)">
+                    </div>
+                </div>
+                <!-- Descripción rápida del tipo seleccionado -->
+                <div id="ia-tipo-hint" style="margin-top:10px; font-size:11px; color:var(--text-muted); padding:8px 10px; background:rgba(0,0,0,0.3); border-radius:6px; border-left:3px solid rgba(167,139,250,0.4);">
+                    Selecciona un tipo para ver la ayuda de configuración.
+                </div>
+                <!-- Acciones del formulario -->
+                <div style="display:flex; gap:10px; margin-top:14px; justify-content:flex-end;">
+                    <button type="button" id="btn-ia-form-cancelar" class="btn-secundario" style="margin-top:0; padding:7px 16px; font-size:12px;">Cancelar</button>
+                    <button type="button" id="btn-ia-form-guardar" class="btn-primario" style="margin-top:0; padding:7px 18px; font-size:12px; background:linear-gradient(135deg,#9333ea,#6366f1); border:none;">💾 Guardar Proveedor</button>
+                </div>
+            </div>
+
+            <!-- Plantillas rápidas -->
+            <div style="margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.06);">
+                <p style="font-size:11px; color:var(--text-muted); margin:0 0 10px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">⚡ Añadir desde plantilla</p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;" id="ia-templates-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/spa_app.js?v=2.5.1"></script>
+
+    <!-- ============================================================ -->
+    <!-- VIBEVOICE-ASR: JAVASCRIPT DE CONTROL                         -->
+    <!-- ============================================================ -->
+    <script>
+    (function() {
+        // Colores por hablante (mismo orden que SPEAKER_COLORS en asr_service.py)
+        const ASR_COLORS = [
+            '#22d3ee','#a78bfa','#fb923c','#4ade80',
+            '#f472b6','#facc15','#38bdf8','#f87171'
+        ];
+
+        let asrAudioFile = null;
+        let asrQaFile    = null;
+        let asrUltimoResultado = null;
+
+        // ── Archivos de audio ─────────────────────────────────────────
+        window.asrSetFile = function(file) {
+            if (!file) return;
+            asrAudioFile = file;
+            document.getElementById('asr-audio-label').textContent = '📎 ' + file.name;
+        };
+        window.asrHandleDrop = function(e) {
+            e.preventDefault();
+            const area = document.getElementById('asr-drop-area');
+            area.style.borderColor = 'rgba(34,211,238,0.4)';
+            area.style.background = '';
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                document.getElementById('asr-audio-input').files = e.dataTransfer.files;
+                asrSetFile(file);
+            }
+        };
+        window.asrQaSetFile = function(file) {
+            if (!file) return;
+            asrQaFile = file;
+            document.getElementById('asr-qa-label').textContent = '📎 ' + file.name;
+        };
+        window.asrQaHandleDrop = function(e) {
+            e.preventDefault();
+            const area = document.getElementById('asr-qa-drop-area');
+            area.style.borderColor = 'rgba(167,139,250,0.4)';
+            area.style.background = '';
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                document.getElementById('asr-qa-input').files = e.dataTransfer.files;
+                asrQaSetFile(file);
+            }
+        };
+
+        // ── Estado del modelo ─────────────────────────────────────────
+        async function actualizarEstadoASR() {
+            try {
+                const res = await fetch('/api/asr/estado');
+                const data = await res.json();
+                const dot  = document.getElementById('asr-estado-dot');
+                const txt  = document.getElementById('asr-estado-texto');
+                const vram = document.getElementById('asr-vram-texto');
+                const btn  = document.getElementById('btn-asr-liberar');
+
+                if (data.cargando) {
+                    dot.style.background  = '#facc15';
+                    dot.style.animation   = 'pulse 1s infinite';
+                    txt.textContent       = '⏳ Cargando modelo ASR...';
+                    txt.style.color       = '#facc15';
+                } else if (data.cargado) {
+                    dot.style.background  = '#4ade80';
+                    dot.style.animation   = '';
+                    txt.textContent       = '✅ Modelo ASR listo (' + data.cuantizacion + ')';
+                    txt.style.color       = '#4ade80';
+                    btn.style.display     = 'inline-block';
+                    if (data.vram_usada_mb > 0)
+                        vram.textContent  = 'VRAM: ' + data.vram_usada_mb + ' MB';
+                } else {
+                    dot.style.background  = '#64748b';
+                    dot.style.animation   = '';
+                    txt.textContent       = '⚪ Modelo ASR no cargado (se cargará al transcribir)';
+                    txt.style.color       = '#94a3b8';
+                    btn.style.display     = 'none';
+                    vram.textContent      = '';
+                }
+            } catch(e) {
+                console.warn('[ASR] No se pudo obtener estado:', e);
+            }
+        }
+
+        // Actualizar estado al entrar en la pestaña ASR
+        document.getElementById('tab-btn-asr')?.addEventListener('click', () => {
+            actualizarEstadoASR();
+        });
+
+        // ── Liberar modelo ────────────────────────────────────────────
+        window.asrLiberar = async function() {
+            try {
+                await fetch('/api/asr/liberar', { method: 'POST' });
+                actualizarEstadoASR();
+                if (typeof mostrarNotificacion === 'function')
+                    mostrarNotificacion('✅ Modelo ASR liberado de VRAM.', 'success');
+            } catch(e) {
+                if (typeof mostrarNotificacion === 'function')
+                    mostrarNotificacion('❌ Error al liberar el modelo ASR.', 'error');
+            }
+        };
+
+        async function parseJsonResponse(res) {
+            const rawText = await res.text();
+            let data;
+            try {
+                data = JSON.parse(rawText);
+            } catch(e) {
+                const cleanText = rawText.replace(/<[^>]*>/g, '').trim().substring(0, 250);
+                throw new Error(`HTTP ${res.status}: ${cleanText || res.statusText}`);
+            }
+            if (!res.ok) {
+                const msg = (data && (data.detail || data.message || data.error)) || `Error HTTP ${res.status}`;
+                throw new Error(typeof msg === 'object' ? JSON.stringify(msg) : msg);
+            }
+            return data;
+        }
+
+        // ── TRANSCRIPCIÓN ─────────────────────────────────────────────
+        document.getElementById('form-asr-transcribir')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!asrAudioFile) {
+                alert('⚠️ Selecciona un archivo de audio primero.');
+                return;
+            }
+            const btn = document.getElementById('btn-asr-transcribir');
+            btn.disabled   = true;
+            btn.textContent = '⏳ Transcribiendo... (puede tardar)';
+
+            const fd = new FormData();
+            fd.append('audio', asrAudioFile);
+            const hotwords = document.getElementById('asr-hotwords').value.trim();
+            if (hotwords) fd.append('hotwords', hotwords);
+
+            try {
+                actualizarEstadoASR();
+                const res = await fetch('/api/asr/transcribir', { method: 'POST', body: fd });
+                const data = await parseJsonResponse(res);
+                asrUltimoResultado = data;
+                renderizarResultadoASR(data);
+                actualizarEstadoASR();
+            } catch(err) {
+                alert('❌ Error de transcripción: ' + err.message);
+            } finally {
+                btn.disabled   = false;
+                btn.textContent = '▶️ Transcribir Audio';
+            }
+        });
+
+        function renderizarResultadoASR(data) {
+            // Texto completo
+            document.getElementById('asr-texto-completo').textContent = data.texto_completo || '(Sin texto)';
+
+            // Meta
+            const hNum = data.num_hablantes || 1;
+            const dur  = data.duracion_s ? data.duracion_s.toFixed(1) + 's' : '?';
+            document.getElementById('asr-resultado-meta').textContent =
+                `${data.segmentos.length} segmentos · ${hNum} hablante(s) · ${dur} · ${data.desde_cache ? '💾 caché' : '🆕 nuevo'}`;
+
+            // Asignar color por hablante
+            const mapaColores = {};
+            (data.hablantes || []).forEach((h, i) => {
+                mapaColores[h] = ASR_COLORS[i % ASR_COLORS.length];
+            });
+
+            // Tabla de segmentos
+            const tbody = document.getElementById('asr-tabla-segmentos');
+            tbody.innerHTML = '';
+            (data.segmentos || []).forEach(seg => {
+                const color  = mapaColores[seg.speaker] || '#94a3b8';
+                const inicio = seg.start > 0 ? formatTS(seg.start) + ' → ' + formatTS(seg.end) : '—';
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid rgba(100,116,139,0.1)';
+                tr.innerHTML = `
+                    <td style="padding:8px 12px; vertical-align:top;">
+                        <span style="
+                            display:inline-block; padding:2px 8px; border-radius:20px;
+                            background:${color}22; border:1px solid ${color}55;
+                            color:${color}; font-size:0.78rem; white-space:nowrap; font-weight:600;
+                        ">${escapeHtml(seg.speaker)}</span>
+                    </td>
+                    <td style="padding:8px 12px; color:#64748b; font-size:0.8rem; vertical-align:top; white-space:nowrap;">${inicio}</td>
+                    <td style="padding:8px 12px; color:#e2e8f0; line-height:1.5; vertical-align:top;">${escapeHtml(seg.text)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('asr-resultado-container').style.display = 'block';
+            document.getElementById('asr-resultado-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function formatTS(s) {
+            const m = Math.floor(s / 60);
+            const sec = (s % 60).toFixed(1).padStart(4, '0');
+            return `${m}:${sec}`;
+        }
+
+        function escapeHtml(str) {
+            return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        // ── VERIFICACIÓN DE FIDELIDAD TTS ─────────────────────────────
+        document.getElementById('form-asr-verificar')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!asrQaFile) { alert('⚠️ Selecciona el audio TTS a verificar.'); return; }
+            const textoOriginal = document.getElementById('asr-qa-texto').value.trim();
+            if (!textoOriginal) { alert('⚠️ Introduce el texto original usado para generar el TTS.'); return; }
+
+            const btn = document.getElementById('btn-asr-verificar');
+            btn.disabled   = true;
+            btn.textContent = '⏳ Verificando...';
+
+            const fd = new FormData();
+            fd.append('audio', asrQaFile);
+            fd.append('texto_original', textoOriginal);
+
+            try {
+                const res = await fetch('/api/asr/verificar-tts', { method: 'POST', body: fd });
+                const data = await parseJsonResponse(res);
+                renderizarResultadoQA(data);
+                actualizarEstadoASR();
+            } catch(err) {
+                alert('❌ Error de verificación: ' + err.message);
+            } finally {
+                btn.disabled   = false;
+                btn.textContent = '✅ Verificar Fidelidad';
+            }
+        });
+
+        function renderizarResultadoQA(data) {
+            const pct = Math.round((data.score || 0) * 100);
+            const calidadEmoji = { excelente: '🏆', buena: '✅', aceptable: '⚠️', baja: '❌' };
+            const calidadColor = { excelente: '#4ade80', buena: '#22d3ee', aceptable: '#facc15', baja: '#f87171' };
+            const cal = data.calidad || 'baja';
+
+            document.getElementById('asr-qa-score-fill').style.width    = pct + '%';
+            document.getElementById('asr-qa-score-label').textContent   = pct + '%';
+            document.getElementById('asr-qa-calidad-label').textContent = (calidadEmoji[cal] || '') + ' ' + cal.charAt(0).toUpperCase() + cal.slice(1);
+            document.getElementById('asr-qa-calidad-label').style.color = calidadColor[cal] || '#94a3b8';
+            document.getElementById('asr-qa-similarity').textContent    = (pct) + '%';
+            document.getElementById('asr-qa-wer').textContent           = Math.round((data.wer || 0) * 100) + '%';
+            document.getElementById('asr-qa-words').textContent         = (data.palabras_originales || 0) + ' / ' + (data.palabras_transcritas || 0);
+
+            // Diff visual
+            const diffContainer = document.getElementById('asr-qa-diff-container');
+            diffContainer.innerHTML = (data.diferencias || []).map(d => {
+                if (d.tipo === 'igual')
+                    return `<span style="color:#94a3b8;">${escapeHtml(d.texto)} </span>`;
+                if (d.tipo === 'insercion')
+                    return `<span style="background:rgba(74,222,128,0.15); color:#4ade80; border-radius:3px; padding:0 2px;">${escapeHtml(d.texto)} </span>`;
+                if (d.tipo === 'borrado')
+                    return `<span style="background:rgba(248,113,113,0.15); color:#f87171; text-decoration:line-through; border-radius:3px; padding:0 2px;">${escapeHtml(d.texto)} </span>`;
+                if (d.tipo === 'reemplazo')
+                    return `<span style="background:rgba(250,204,21,0.1); color:#facc15; border-radius:3px; padding:0 2px;" title="Transcrito: ${escapeHtml(d.transcrito)}">${escapeHtml(d.original)} </span>`;
+                return '';
+            }).join('');
+
+            document.getElementById('asr-qa-resultado').style.display = 'block';
+        }
+
+        // ── EXPORTAR / COPIAR ─────────────────────────────────────────
+        window.asrCopiarTexto = function() {
+            if (!asrUltimoResultado) return;
+            navigator.clipboard.writeText(asrUltimoResultado.texto_completo || '')
+                .then(() => { if (typeof mostrarNotificacion === 'function') mostrarNotificacion('📋 Texto copiado al portapapeles.', 'success'); });
+        };
+        window.asrExportarJSON = function() {
+            if (!asrUltimoResultado) return;
+            const blob = new Blob([JSON.stringify(asrUltimoResultado, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'vibevoice_asr_resultado.json';
+            a.click();
+        };
+
+    })();
+    </script>
+</body>
+</html>

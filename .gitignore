@@ -1,0 +1,29 @@
+# Entornos virtuales y caché de Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Archivos de ejecución, logs y PID
+xtts.pid
+logs/
+*.log
+
+# Audio generado, muestras y temporales
+temp_chunks/
+output/
+presets/
+voces/
+jingles/
+*.wav
+*.mp3
+*.zip
+
+# Entrenamiento y modelos
+modelos_entrenados/
+training_uploads/
+training_dataset/
+training_progress.json
+
+# Proyectos de usuario / pruebas
+proyectos/

@@ -1,0 +1,20 @@
+{
+  "pythonVersion": "3.10",
+  "pythonPlatform": "Linux",
+  "venvPath": "/home/caraveliko/.miniforge3/envs",
+  "venv": "xtts",
+  "include": [
+    "."
+  ],
+  "exclude": [
+    "**/__pycache__",
+    "**/node_modules",
+    ".git",
+    "**/inmemory/**",
+    "**/__pyrefly_virtual__/**"
+  ],
+  "reportMissingModuleSource": "none",
+  "reportMissingImports": "none",
+  "reportMissingTypeStubs": "none",
+  "typeCheckingMode": "off"
+}

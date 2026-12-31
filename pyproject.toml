@@ -1,0 +1,17 @@
+[tool.pyrefly]
+python_interpreter = "/home/caraveliko/.miniforge3/envs/xtts/bin/python"
+python_version = "3.10"
+suppress_errors = ["missing-import"]
+exclude = ["**/__pyrefly_virtual__/**", "**/inmemory/**"]
+
+[tool.pyright]
+pythonVersion = "3.10"
+pythonPlatform = "Linux"
+venvPath = "/home/caraveliko/.miniforge3/envs"
+venv = "xtts"
+exclude = ["**/__pyrefly_virtual__/**", "**/inmemory/**"]
+reportMissingImports = "none"
+reportMissingModuleSource = "none"
+reportMissingTypeStubs = "none"
+typeCheckingMode = "off"
+
